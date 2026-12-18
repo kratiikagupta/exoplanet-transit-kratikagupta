@@ -1,147 +1,142 @@
-# Exoplanet Transit Detection: Winter Project
+# Finding Exoplanets in Kepler Data
 
-**Astronomy Club · 4-week winter project · open to all UG and PG students · no experience required**
+**Exoplanet Transit Detection and Injection-Recovery with Kepler/TESS**
 
-Find a planet in NASA data, measure it, and then measure how good *you* are at finding planets.
+Kratika Gupta · Perihelion Winter Project (Equinox IITG × APC IITP) · Exoplanet Sciences
 
-Over four weeks you will build your own pipeline. It downloads Kepler/TESS light curves from
-[MAST](https://archive.stsci.edu/), detrends them, searches them with **Box Least Squares**, and fits a
-transit to measure the **planet's radius**. Then comes the twist: you inject thousands of fake planets
-of known size and period, and measure what fraction your pipeline recovers. That fraction is your
-pipeline's **detection efficiency** (completeness), the same quantity the Kepler team measured to
-calibrate its final catalogue.
-
-📘 **Start with the project guide:** [`docs/exoplanet_project_guide.pdf`](docs/exoplanet_project_guide.pdf)
-(week-by-week plan, the science, setup, rubric, target list, and an annotated resource list).
-Links only: [`docs/RESOURCES.md`](docs/RESOURCES.md).
+**Status:** Week 1 done (Checkpoint 1). Weeks 2 to 4 in progress.
 
 ---
 
-## The four weeks
+## What this project does
 
-| Week | Theme | You finish with | Notebook |
-|---|---|---|---|
-| 1 | **Foundations** | Python basics, Git, transit physics, a real Kepler light curve, your own target | [00](notebooks/00_python_crash_course.ipynb) · [01](notebooks/01_download_and_plot.ipynb) |
-| 2 | **Find it** | Detrending + BLS; Kepler-10 b recovered blind; your target searched | [02](notebooks/02_detrend_and_bls.ipynb) |
-| 3 | **Measure it** | Transit fit, error bars, planet radius compared with literature | [03](notebooks/03_fit_transit_radius.ipynb) |
-| 4 | **Know your limits** | Injection–recovery completeness map, a controlled experiment, final report | [04](notebooks/04_injection_recovery.ipynb) |
+When a planet passes in front of its star, the star dims a little. This project builds a Python pipeline that:
 
-## Dates and submission
+1. downloads real Kepler/TESS light curves from NASA's MAST archive,
+2. removes stellar and spacecraft trends,
+3. searches for repeating dips with Box Least Squares (BLS),
+4. fits a transit model to measure the planet's radius,
+5. injects fake planets to measure how many planets the pipeline would miss (completeness).
 
-The project starts on **Monday 7 December 2026**. All deadlines are **23:59 IST**.
+Built from the club template: <https://github.com/Nightwings24/exoplanet-transit-winter-project>
 
-| Week | Dates | Due (Sunday, 23:59 IST) |
-|---|---|---|
-| 1 | 7–13 Dec 2026 | Checkpoint 1: repo created, first light curve plotted, target chosen |
-| 2 | 14–20 Dec 2026 | Checkpoint 2: Kepler-10 b periodogram and folded transit, period recovered |
-| 3 | 21–27 Dec 2026 | Checkpoint 3: planet radius with error bar vs. published value; Methods draft |
-| 4 | 28 Dec 2026 – 3 Jan 2027 | **Final submission:** repo tagged `v1.0`, report PDF, completeness map |
+---
 
-**How to submit:** use the project's submission **Google Form** (link in the project announcements). For each
-checkpoint, submit your public repo link and the commit or tag to review. For the final submission, push the report
-PDF to `report/` in your repo, tag `v1.0`, and submit the repo link and tag. There is no separate portal.
-
-**Who can join:** all undergraduate and postgraduate students (BTech, BS, MSc, MTech, PhD), from any institute.
-Postgraduates follow the *juniors & seniors* expectations in the guide.
-
-Core track: **10–15 h/week** (two club sessions + self-paced). Every week has a *Going further*
-section for anyone who can work full-time.
-
-### Open in Colab (zero install)
+## My target: Kepler-6
 
 | | |
 |---|---|
-| 00 Python crash course | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nightwings24/exoplanet-transit-winter-project/blob/main/notebooks/00_python_crash_course.ipynb) |
-| 01 Download & plot | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nightwings24/exoplanet-transit-winter-project/blob/main/notebooks/01_download_and_plot.ipynb) |
-| 02 Detrend & BLS | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nightwings24/exoplanet-transit-winter-project/blob/main/notebooks/02_detrend_and_bls.ipynb) |
-| 03 Fit & radius | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nightwings24/exoplanet-transit-winter-project/blob/main/notebooks/03_fit_transit_radius.ipynb) |
-| 04 Injection–recovery | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nightwings24/exoplanet-transit-winter-project/blob/main/notebooks/04_injection_recovery.ipynb) |
+| **Star** | Kepler-6 (KIC 10874614) |
+| **Planet** | Kepler-6 b, a hot Jupiter |
+| **Data** | Kepler long cadence (30 min), PDCSAP flux |
+| **Data used so far** | First 4 of 15 available quarters |
+
+**Why Kepler-6?** Its planet transits about every 3.2 days and blocks around 1% of the starlight. That is large enough to see by eye, so it is a clear test case for every step of the pipeline.
 
 ---
 
-## Quick start (local)
+## Figure: Kepler-6 light curve
+
+![Kepler-6 light curve, SAP (top) and PDCSAP (bottom)](figures/target_lightcurve.png)
+
+- **Top (SAP):** raw flux. It drifts and jumps because of spacecraft pointing and temperature changes.
+- **Bottom (PDCSAP):** corrected flux. It is flat near 1.0, so the repeated transit dips are clearly visible.
+- The short first segment (Quarter 0) still has a leftover wiggle in PDCSAP. I will handle it when detrending in Week 2.
+- The gaps fall between quarters, when the spacecraft rotated and sent data to Earth.
+
+---
+
+## Star and planet values
+
+I use the TEPCat catalogue (Southworth) for Kepler-6, because it lists uncertainties. Other sources give different numbers, which I note below.
+
+| Quantity | Value | Source |
+|---|---|---|
+| Stellar radius | 1.261 (+0.061, −0.028) R☉ | TEPCat |
+| Stellar mass | 1.114 (+0.158, −0.073) M☉ | TEPCat |
+| Orbital period | 3.23469940 ± 0.00000035 d | TEPCat |
+| Planet radius | 1.169 (+0.056, −0.026) R_Jup (about 13.1 R⊕) | TEPCat |
+| Transit depth | about 1.3% | TEPCat |
+
+**Other published values (for the discussion in my report):**
+
+| Source | Stellar radius | Stellar mass | Planet radius |
+|---|---|---|---|
+| Wikipedia (discovery values) | 1.391 R☉ | 1.209 M☉ | 1.323 ± 0.026 R_Jup |
+| NASA Exoplanet Archive overview | 1.08 to 1.26 R☉ | n/a | 1.304 R_Jup |
+
+Looked up on 16 December 2026. The stellar radius differs by more than 10% between sources. Since the planet radius I measure scales with the stellar radius, this will affect my Week 3 comparison.
+
+---
+
+## Is the planet detectable? (expected SNR)
+
+I estimated the signal-to-noise ratio before searching:
+
+> SNR ≈ (depth ÷ noise) × √(number of in-transit points)
+
+A planet is detectable if the SNR is 7 or more.
+
+| | Kepler-10 b (reference) | **Kepler-6 b (my target)** |
+|---|---|---|
+| Expected depth | 160 ppm | 9071 ppm |
+| Transit duration | 1.9 h | 3.3 h |
+| Number of transits | about 135 | about 71 |
+| In-transit points | about 517 | about 471 |
+| Noise per point | n/a | 135 ppm |
+| **Expected SNR** | **about 25** | **about 1456** |
+
+**Result:** Kepler-6 b should be very easy to detect (SNR far above 7), so it is a good target. Kepler-10 b, the small planet I will recover first in Week 2, is harder but still comfortably detectable.
+
+*Notes:* the expected depth is the simple estimate (Rp/R★)². The real dips are a bit deeper because of stellar limb darkening. Kepler-10 values: R★ = 1.065 R☉, M★ = 0.910 M☉ (Fogtmann-Schulz et al. 2014), P = 0.8374907 d, Rp = 1.47 R⊕.
+
+---
+
+## How to reproduce
+
+In Google Colab, run this in the first cell:
 
 ```bash
-git clone https://github.com/<you>/exoplanet-transit-winter-project.git
-cd exoplanet-transit-winter-project
-
-# with conda
-conda env create -f environment.yml && conda activate exotransit
-# or with plain pip (Python >= 3.9)
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-
-pip install -e .          # makes `import transitpipe` work everywhere
-pytest -q                 # 13 tests, offline, ~10 s
+!git clone https://github.com/kratiikagupta/exoplanet-transit-kratikagupta.git
+%cd exoplanet-transit-kratikagupta
+!pip install -q lightkurve astropy numpy scipy matplotlib wotan batman-package emcee tqdm
 ```
 
-Run the whole pipeline from the command line:
+Then open `notebooks/01_download_and_plot.ipynb` and run the cells from top to bottom. To recreate the figure and the SNR table, use `MY_TARGET = "Kepler-6"` in Section 7. Data is downloaded from MAST at run time, so no data files are stored here.
 
-```bash
-# offline demo: fake star + fake 2.5 R_earth planet
-python scripts/run_baseline.py --synthetic
+> Colab resets after a period of inactivity. If cells start failing with "name not defined" or "No module named", rerun the setup cell first.
 
-# real data: Kepler-10 b
-python scripts/run_baseline.py --target "Kepler-10" --mission Kepler --quarter 3 4 \
-    --exptime long --rstar 1.065 --rstar-err 0.009 --max-period 10 --window 0.5
+---
 
-# real data: pi Mensae c (TESS), physical batman model with a stellar-density prior
-python scripts/run_baseline.py --target "pi Men" --mission TESS --sector 1 --exptime 120 \
-    --rstar 1.10 --rstar-err 0.02 --mstar 1.09 --mstar-err 0.05 --model batman
-
-# the twist: injection-recovery
-python scripts/run_injection_recovery.py --synthetic --fast
-```
-
-Each script writes its figures and a `result.json` or `injections.csv` to `results/`. That folder is git-ignored.
-
-## What is in here
+## Repository layout
 
 ```
-src/transitpipe/      the teaching package (short, readable, tested)
-  io.py               LightCurve container; MAST download via lightkurve; CSV
-  detrend.py          median / Savitzky-Golay / biweight; gaps; sigma clip; masked 2nd pass
-  search.py           Box Least Squares (astropy), period grid, SDE/SNR, multi-planet, aliases
-  fit.py              trapezoid + batman transit fits, error bars, density prior, bootstrap
-  inject.py           synthetic light curves, injection-recovery engine, completeness maps
-  plotting.py         raw/trend, periodogram, folded transit, efficiency curve
-  utils.py            constants, depth -> radius, durations, stellar density, folding
-notebooks/            one notebook per milestone, with exercises and checkpoints
-scripts/              command-line versions of the baseline and the injection-recovery
-tests/                physics facts + an end-to-end "inject a planet, find it" test
-docs/                 project guide (PDF + LaTeX), references.bib, RESOURCES.md, report template
+notebooks/   one notebook per week (00 to 04)
+src/         transitpipe package (download, detrend, search, fit, inject)
+scripts/     command-line versions of the pipeline
+figures/     saved plots
+tests/       offline tests
+LOG.md       weekly progress notes
 ```
 
-## Reference results
+---
 
-These were produced with this code and serve as the answer key for the shared target:
+## Progress
 
-| Target | Data / model | Found P | Measured Rp | Published |
-|---|---|---|---|---|
-| Kepler-10 b | Kepler Q3–4, trapezoid | 0.83766 d | 1.49 ± 0.02 R⊕ | 1.47 R⊕ |
-| Kepler-10 b | same, batman + ρ★ prior | 0.83766 d | 1.45 ± 0.02 R⊕ (b = 0.36) | 1.47 R⊕ |
-| π Men c | TESS S1, batman + ρ★ prior | 6.2672 d | 1.92 ± 0.04 R⊕ (b = 0.57) | 2.04 R⊕ |
+| Week | Goal | Status |
+|---|---|---|
+| 1 | Set up, download and plot a real light curve, choose a target | ✅ Done |
+| 2 | Detrend, run BLS, recover Kepler-10 b | ⬜ Not started |
+| 3 | Fit a transit model, measure the planet radius | ⬜ Not started |
+| 4 | Injection-recovery, completeness map, final report | ⬜ Not started |
 
-## Building the guide PDF
+Details are in `LOG.md`.
 
-```bash
-cd docs
-latexmk -pdf exoplanet_project_guide.tex
-# or: pdflatex, bibtex, pdflatex, pdflatex
-```
+---
 
-The guide compiles with a basic TeX Live install and on Overleaf. It uses Palatino-style fonts when
-`newpx` is installed and falls back to Latin Modern otherwise.
+## Credits
 
-## Making it your own
-
-1. Click **Use this template** at the top of this page to create your own repo. That repo is your portfolio piece.
-2. Add a `LOG.md` and commit at least once per working session.
-3. Replace this README's top section with *your* project: target, headline numbers, one figure, and how to reproduce them.
-4. Tag `v1.0` and submit the form by Sunday 3 January 2027, 23:59 IST.
-
-## Credits and licence
-
-MIT licence (see `LICENSE`). Built on [Lightkurve](https://lightkurve.github.io/lightkurve/),
-[Astropy](https://www.astropy.org/), [batman](https://lkreidberg.github.io/batman/docs/html/index.html)
-and [wotan](https://github.com/hippke/wotan). This work uses data from the Kepler and TESS missions,
-obtained from MAST at the Space Telescope Science Institute.
+- Data from the Kepler and TESS missions, obtained from the Mikulski Archive for Space Telescopes (MAST) at the Space Telescope Science Institute.
+- Software: Lightkurve, Astropy, NumPy, SciPy, Matplotlib, batman, wotan.
+- Parameters: NASA Exoplanet Archive; TEPCat (<https://www.astro.keele.ac.uk/jkt/tepcat/>); Fogtmann-Schulz et al. (2014).
+- Template: Nightwings24/exoplanet-transit-winter-project (MIT licence).
