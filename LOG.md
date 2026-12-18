@@ -1,6 +1,6 @@
 # Project Log
 
-## Week 1 (7 to 13 Dec 2026)
+## Week 1 
 - Created my repo from the club template and set up Google Colab.
 - Downloaded and plotted Kepler-10 and Kepler-6 light curves with Lightkurve.
 - Compared SAP and PDCSAP flux: SAP drifts with spacecraft effects, PDCSAP is flat and shows the transits.
